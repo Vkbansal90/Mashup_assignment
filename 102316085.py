@@ -13,6 +13,10 @@ def download_and_convert(singer, n, output_dir="temp_downloads"):
 
     print(f"Downloading {n} videos of {singer}...")
     
+    # Check if cookies file exists
+    cookies_file = "cookies.txt"
+    has_cookies = os.path.exists(cookies_file)
+    
     ydl_opts = {
         'format': 'bestaudio/best',
         'outtmpl': f'{output_dir}/%(title)s.%(ext)s',
@@ -22,14 +26,17 @@ def download_and_convert(singer, n, output_dir="temp_downloads"):
             'preferredquality': '192',
         }],
         'noplaylist': True,
-        'quiet': True,
+        'quiet': False,
         'default_search': f"ytsearch{n}:{singer}",
-        # Anti-403 options
-        'source_address': '0.0.0.0', # Force IPv4
-        'http_headers': {
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-        }
     }
+    
+    # Add cookies if available
+    if has_cookies:
+        ydl_opts['cookiefile'] = cookies_file
+        print(f"Using cookies from {cookies_file}")
+    else:
+        print("WARNING: No cookies.txt found. You may encounter bot detection errors.")
+        print("To fix: Install 'Get cookies.txt LOCALLY' browser extension and export YouTube cookies.")
 
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download([f"ytsearch{n}:{singer}"])
@@ -92,7 +99,7 @@ def main():
     # Check for correct number of parameters
     if len(sys.argv) != 5:
         print("Usage: python <program.py> <SingerName> <NumberOfVideos> <AudioDuration> <OutputFileName>")
-        print("Example: python 102316027.py \"diljit dosanjh\" 20 20 102316027-output.mp3")
+        print("Example: python 102316085.py \"diljit dosanjh\" 20 20 102316085-output.mp3")
         sys.exit(1)
 
     singer_name = sys.argv[1]
